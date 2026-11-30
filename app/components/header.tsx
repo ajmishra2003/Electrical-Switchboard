@@ -78,7 +78,7 @@ export default function Header() {
         <button
           type="button"
           onClick={() => setMenuOpen(!menuOpen)}
-          className="rounded-lg border border-gray-200 p-2 text-[#05070C] transition hover:border-[#007DE3] hover:text-[#007DE3] lg:hidden"
+          className="rounded-lg border border-gray-200 p-2 text-[#ffffff] transition hover:border-[#007DE3] hover:text-[#007DE3] lg:hidden"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
         >
