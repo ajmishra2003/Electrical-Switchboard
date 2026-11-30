@@ -775,7 +775,7 @@ export default function HomePage() {
               alt="Sydney city skyline"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="rounded-2xl object-cover opacity-80"
+              className="rounded-2xl object-cover"
             />
             <div className="absolute inset-0 flex items-end rounded-2xl bg-gradient-to-t from-[#05070C]/80 to-transparent p-8">
               <div>
