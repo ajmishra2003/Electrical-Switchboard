@@ -22,7 +22,7 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#05070C] shadow-md">
+    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#05070C]/95 shadow-md backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-6">
 
         {/* LOGO */}
@@ -48,7 +48,7 @@ export default function Header() {
             <a
               key={link.name}
               href={link.href}
-              className="text-sm font-semibold text-white transition hover:text-[#007DE3]"
+              className="text-sm font-semibold text-white/80 transition hover:text-white"
             >
               {link.name}
             </a>
@@ -67,7 +67,7 @@ export default function Header() {
 
           <a
             href="#contact"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#007DE3] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0065B8]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#007DE3] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#007DE3]/20 transition hover:-translate-y-0.5 hover:bg-[#0065B8]"
           >
             Get a Free Quote
             <ArrowUpRight size={17} />
@@ -78,7 +78,7 @@ export default function Header() {
         <button
           type="button"
           onClick={() => setMenuOpen(!menuOpen)}
-          className="rounded-lg border border-gray-200 p-2 text-[#ffffff] transition hover:border-[#007DE3] hover:text-[#007DE3] lg:hidden"
+          className="rounded-xl border border-white/15 p-2 text-white transition hover:border-[#007DE3] hover:text-[#007DE3] lg:hidden"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
         >
@@ -88,14 +88,14 @@ export default function Header() {
 
       {/* MOBILE NAVIGATION */}
       {menuOpen && (
-        <div className="border-t border-gray-100 bg-white px-5 py-5 shadow-lg lg:hidden">
+        <div className="border-t border-white/10 bg-[#05070C] px-5 py-5 shadow-lg lg:hidden">
           <nav className="flex flex-col">
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className="border-b border-gray-100 py-3 text-sm font-semibold text-[#05070C] transition hover:text-[#007DE3]"
+                className="border-b border-white/10 py-3 text-sm font-semibold text-white/80 transition hover:text-white"
               >
                 {link.name}
               </a>
@@ -105,7 +105,7 @@ export default function Header() {
           <a
             href="tel:+61401421541"
             onClick={() => setMenuOpen(false)}
-            className="mt-5 flex items-center justify-center gap-2 rounded-lg border border-[#007DE3] px-5 py-3 font-bold text-[#007DE3]"
+            className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-white/15 px-5 py-3 font-bold text-white transition hover:border-[#007DE3] hover:text-[#007DE3]"
           >
             <Phone size={18} />
             0401 421 541
@@ -114,7 +114,7 @@ export default function Header() {
           <a
             href="#contact"
             onClick={() => setMenuOpen(false)}
-            className="mt-3 flex items-center justify-center gap-2 rounded-lg bg-[#007DE3] px-5 py-3 font-bold text-white transition hover:bg-[#0065B8]"
+            className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-[#007DE3] px-5 py-3 font-bold text-white transition hover:bg-[#0065B8]"
           >
             Get a Free Quote
             <ArrowUpRight size={17} />

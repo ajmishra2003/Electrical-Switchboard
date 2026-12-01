@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -295,6 +295,49 @@ function CallbackForm() {
 }
 
 export default function HomePage() {
+  useEffect(() => {
+    const revealItems = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        "main section:not(#home) .mx-auto > *, main section:not(#home) .mx-auto > .grid > *, main section:not(#home) .mx-auto > * > .grid > *",
+      ),
+    );
+
+    if (!("IntersectionObserver" in window)) {
+      return;
+    }
+
+    document.documentElement.classList.add("motion-ready");
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -48px 0px" },
+    );
+
+    revealItems.forEach((item) => {
+      const siblingIndex = Array.from(item.parentElement?.children ?? []).indexOf(
+        item,
+      );
+      item.classList.add("scroll-reveal");
+      item.style.setProperty(
+        "--reveal-delay",
+        `${Math.min(siblingIndex, 5) * 90}ms`,
+      );
+      observer.observe(item);
+    });
+
+    return () => {
+      observer.disconnect();
+      document.documentElement.classList.remove("motion-ready");
+    };
+  }, []);
+
   return (
     <main className="overflow-hidden bg-white text-[#05070C]">
 
@@ -313,19 +356,27 @@ export default function HomePage() {
             className="object-cover opacity-30"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#05070C] via-[#05070C]/90 to-[#05070C]/40" />
+          <div
+            aria-hidden="true"
+            className="hero-glow absolute -right-36 -top-32 h-[28rem] w-[28rem] rounded-full bg-[#007DE3]/20 blur-[100px]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-48 left-1/3 h-[24rem] w-[24rem] rounded-full bg-[#FCAA2B]/10 blur-[100px]"
+          />
         </div>
 
         <div className="relative mx-auto grid w-full max-w-7xl gap-12 px-6 py-24 lg:grid-cols-2 lg:items-center">
-          <div>
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#007DE3]/50 bg-[#007DE3]/10 px-4 py-2 text-sm font-semibold text-blue-200">
+          <div className="hero-copy">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#007DE3]/50 bg-[#007DE3]/10 px-4 py-2 text-sm font-semibold text-blue-200 backdrop-blur-sm">
               <Zap size={16} className="text-[#FCAA2B]" />
               Electrical Services Across Sydney
             </div>
 
-            <h1 className="max-w-3xl text-4xl font-black leading-tight sm:text-5xl lg:text-6xl">
+            <h1 className="max-w-3xl text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-7xl">
               Reliable
-              <span className="text-[#007DE3]"> Switchboard </span>
-              Upgrades & Electrical Services
+              <span className="text-[#007DE3]"> switchboard </span>
+              upgrades & electrical services
             </h1>
 
             <p className="mt-6 max-w-xl text-lg leading-8 text-gray-300">
@@ -336,7 +387,7 @@ export default function HomePage() {
             <div className="mt-9 flex flex-col gap-4 sm:flex-row">
               <a
                 href="#contact"
-                className="inline-flex items-center justify-center gap-3 rounded-lg bg-[#007DE3] px-7 py-4 font-bold text-white transition hover:bg-[#0065B8]"
+                className="cta-shine inline-flex items-center justify-center gap-3 rounded-lg bg-[#007DE3] px-7 py-4 font-bold text-white shadow-lg shadow-[#007DE3]/20 transition duration-300 hover:-translate-y-1 hover:bg-[#0065B8] hover:shadow-xl hover:shadow-[#007DE3]/25"
               >
                 Request a Free Quote
                 <ArrowRight size={19} />
@@ -367,8 +418,11 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="hidden lg:block">
-            <div className="ml-auto max-w-md rounded-2xl border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur-sm">
+          <div className="hero-visual hidden lg:block">
+            <div className="relative ml-auto max-w-md rounded-2xl border border-white/20 bg-white/10 p-3 shadow-2xl shadow-black/30 backdrop-blur-md">
+              <div className="absolute -right-5 -top-5 z-10 flex h-16 w-16 items-center justify-center rounded-full border-4 border-[#05070C] bg-[#FCAA2B] text-[#05070C] shadow-lg">
+                <Zap size={28} fill="currentColor" />
+              </div>
               <Image
                 src="/images/hero.jpg"
                 alt="Electrical switchboard equipment"
@@ -392,26 +446,33 @@ export default function HomePage() {
       </section>
 
       {/* TRUST STRIP */}
-      <section className="bg-[#007DE3] py-7 text-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-6 text-center md:grid-cols-4">
+      <section className="border-b border-gray-100 bg-white py-6 text-[#05070C]">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-6 md:grid-cols-4">
           {[
             "24/7 Emergency Service",
             "Licensed & Insured",
             "10+ Years Experience",
             "ASP Level 2 Accredited",
           ].map((item) => (
-            <div key={item} className="flex items-center justify-center gap-2 font-bold">
-              <BadgeCheck size={20} />
-              <span className="text-sm sm:text-base">{item}</span>
+            <div
+              key={item}
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#F5F8FC] px-3 py-4 font-bold"
+            >
+              <BadgeCheck className="shrink-0 text-[#007DE3]" size={20} />
+              <span className="text-xs sm:text-sm">{item}</span>
             </div>
           ))}
         </div>
       </section>
 
       {/* ABOUT */}
-      <section className="py-24" id="about">
+      <section className="py-20 sm:py-24" id="about">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-2">
-          <div className="relative">
+          <div className="relative isolate m-2">
+            <div
+              aria-hidden="true"
+              className="absolute -inset-x-2 -bottom-2 -top-3 -z-10 -rotate-2 rounded-[1.75rem] border-2 border-[#007DE3]/30"
+            />
             <Image
               src="/images/about.jpg"
               alt="Electrician completing electrical installation"
@@ -427,7 +488,7 @@ export default function HomePage() {
           </div>
 
           <div>
-            <p className="font-bold uppercase tracking-[3px] text-[#007DE3]">
+            <p className="section-kicker font-bold uppercase tracking-[3px] text-[#007DE3]">
               About Prime Spark
             </p>
             <h2 className="mt-4 text-3xl font-black leading-tight sm:text-4xl">
@@ -436,7 +497,7 @@ export default function HomePage() {
             <p className="mt-6 leading-8 text-gray-600">
               Your electrical system plays an important role in keeping your
               home or business operating safely. Prime Spark Electrical
-              provides electrical services designed around your propertys
+              provides electrical services designed around your property&apos;s
               requirements.
             </p>
             <p className="mt-4 leading-8 text-gray-600">
@@ -471,10 +532,10 @@ export default function HomePage() {
       </section>
 
       {/* WARNING SIGNS */}
-      <section className="bg-[#F5F7FA] py-24">
+      <section id="warning-signs" className="bg-[#F5F8FC] py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="font-bold uppercase tracking-[3px] text-[#007DE3]">
+            <p className="section-kicker font-bold uppercase tracking-[3px] text-[#007DE3]">
               Know the Warning Signs
             </p>
             <h2 className="mt-4 text-3xl font-black sm:text-4xl">
@@ -490,7 +551,7 @@ export default function HomePage() {
             {warningSigns.map((item) => (
               <div
                 key={item}
-                className="flex items-start gap-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+                className="flex items-start gap-4 rounded-2xl border border-gray-200/80 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#007DE3]/40 hover:shadow-lg"
               >
                 <div className="rounded-lg bg-orange-100 p-3 text-orange-600">
                   <Flame size={22} />
@@ -503,10 +564,10 @@ export default function HomePage() {
       </section>
 
       {/* SERVICES */}
-      <section id="services" className="py-24">
+      <section id="services" className="py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="font-bold uppercase tracking-[3px] text-[#007DE3]">
+            <p className="section-kicker font-bold uppercase tracking-[3px] text-[#007DE3]">
               What We Do
             </p>
             <h2 className="mt-4 text-3xl font-black sm:text-4xl">
@@ -521,22 +582,39 @@ export default function HomePage() {
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => {
               const Icon = service.icon;
+              const isFeatured = service.title === "Switchboard Upgrades";
 
               return (
                 <div
                   key={service.title}
-                  className="group rounded-2xl border border-gray-200 bg-white p-8 transition duration-300 hover:-translate-y-2 hover:border-[#007DE3] hover:shadow-xl"
+                  className={`group rounded-2xl border border-gray-200/80 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-2 hover:border-[#007DE3] hover:shadow-xl sm:p-8 ${
+                    isFeatured
+                      ? "service-feature border-transparent bg-gradient-to-br from-[#05070C] to-[#10243B] text-white"
+                      : ""
+                  }`}
                 >
-                  <div className="inline-flex rounded-xl bg-blue-50 p-4 text-[#007DE3] transition group-hover:bg-[#007DE3] group-hover:text-white">
+                  <div
+                    className={`inline-flex rounded-xl p-4 transition ${
+                      isFeatured
+                        ? "bg-[#FCAA2B]/15 text-[#FCAA2B] group-hover:bg-[#FCAA2B] group-hover:text-[#05070C]"
+                        : "bg-blue-50 text-[#007DE3] group-hover:bg-[#007DE3] group-hover:text-white"
+                    }`}
+                  >
                     <Icon size={29} />
                   </div>
                   <h3 className="mt-6 text-xl font-black">{service.title}</h3>
-                  <p className="mt-4 leading-7 text-gray-600">
+                  <p
+                    className={`mt-4 leading-7 ${
+                      isFeatured ? "text-white/70" : "text-gray-600"
+                    }`}
+                  >
                     {service.description}
                   </p>
                   <a
                     href="#contact"
-                    className="mt-6 inline-flex items-center gap-2 font-bold text-[#007DE3]"
+                    className={`mt-6 inline-flex items-center gap-2 font-bold ${
+                      isFeatured ? "text-[#FCAA2B]" : "text-[#007DE3]"
+                    }`}
                   >
                     Enquire Now
                     <ArrowUpRight size={17} />
@@ -549,17 +627,17 @@ export default function HomePage() {
       </section>
 
       {/* LEVEL 2 */}
-      <section className="bg-[#05070C] py-24 text-white">
+      <section id="level-two" className="section-dark bg-[#05070C] py-20 text-white sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2">
           <div>
-            <p className="font-bold uppercase tracking-[3px] text-[#FCAA2B]">
+            <p className="section-kicker font-bold uppercase tracking-[3px] text-[#FCAA2B]">
               Specialist Electrical Services
             </p>
             <h2 className="mt-4 text-3xl font-black leading-tight sm:text-4xl">
               ASP Level 2 Electrical Services
             </h2>
             <p className="mt-6 leading-8 text-gray-300">
-              Need specialist electrical work involving your propertys
+              Need specialist electrical work involving your property&apos;s
               connection to the electricity network? Speak with the team
               about your requirements and the appropriate Level 2 services.
             </p>
@@ -593,27 +671,40 @@ export default function HomePage() {
             width={1000}
             height={800}
             sizes="(max-width: 1024px) 100vw, 50vw"
-            className="h-[420px] w-full rounded-2xl object-cover"
+            className="h-[360px] w-full rounded-2xl object-cover shadow-2xl shadow-black/30 sm:h-[420px]"
           />
         </div>
       </section>
 
       {/* BENEFITS */}
-      <section className="py-24">
+      <section id="benefits" className="py-20 sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-2">
-          <div>
+          <div className="relative">
             <Image
               src="/images/light.jpg"
               alt="Electrical professional inspecting equipment"
               width={1000}
               height={800}
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="h-[420px] w-full rounded-2xl object-cover"
+              className="h-[360px] w-full rounded-2xl object-cover shadow-xl sm:h-[420px]"
             />
+            <div className="absolute -bottom-5 left-5 flex items-center gap-3 rounded-xl border border-gray-100 bg-white px-5 py-4 shadow-xl sm:left-8">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#007DE3]/10 text-[#007DE3]">
+                <ShieldCheck size={23} />
+              </span>
+              <span>
+                <span className="block text-sm font-black text-[#05070C]">
+                  Safety comes first
+                </span>
+                <span className="mt-1 block text-xs text-gray-500">
+                  Thoughtful, professional service
+                </span>
+              </span>
+            </div>
           </div>
 
           <div>
-            <p className="font-bold uppercase tracking-[3px] text-[#007DE3]">
+            <p className="section-kicker font-bold uppercase tracking-[3px] text-[#007DE3]">
               The Benefits
             </p>
             <h2 className="mt-4 text-3xl font-black sm:text-4xl">
@@ -640,10 +731,10 @@ export default function HomePage() {
       </section>
 
       {/* PROCESS */}
-      <section className="bg-[#F5F7FA] py-24">
+      <section id="process" className="bg-[#F5F8FC] py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="font-bold uppercase tracking-[3px] text-[#007DE3]">
+            <p className="section-kicker font-bold uppercase tracking-[3px] text-[#007DE3]">
               How It Works
             </p>
             <h2 className="mt-4 text-3xl font-black sm:text-4xl">
@@ -655,13 +746,13 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <div className="process-grid relative mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {process.map((item) => (
               <div
                 key={item.number}
-                className="rounded-2xl border border-gray-200 bg-white p-7"
+                className="relative z-10 rounded-2xl border border-gray-200/80 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#007DE3]/40 hover:shadow-lg"
               >
-                <p className="text-4xl font-black text-[#007DE3]">
+                <p className="grid h-13 w-13 place-items-center rounded-2xl bg-[#007DE3]/10 text-xl font-black text-[#007DE3]">
                   {item.number}
                 </p>
                 <h3 className="mt-5 text-xl font-black">{item.title}</h3>
@@ -675,10 +766,10 @@ export default function HomePage() {
       </section>
 
       {/* WHY CHOOSE US */}
-      <section id="why-us" className="py-24">
+      <section id="why-us" className="py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="font-bold uppercase tracking-[3px] text-[#007DE3]">
+            <p className="section-kicker font-bold uppercase tracking-[3px] text-[#007DE3]">
               Why Prime Spark
             </p>
             <h2 className="mt-4 text-3xl font-black sm:text-4xl">
@@ -728,9 +819,12 @@ export default function HomePage() {
               return (
                 <div
                   key={item.title}
-                  className="rounded-2xl border border-gray-200 p-7 transition hover:border-[#007DE3] hover:shadow-lg"
+                  className="rounded-2xl border border-gray-200/80 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-[#007DE3] hover:shadow-lg"
                 >
-                  <Icon className="text-[#007DE3]" size={34} />
+                  <Icon
+                    className="rounded-2xl bg-[#007DE3]/[0.07] p-3 text-[#007DE3]"
+                    size={58}
+                  />
                   <h3 className="mt-5 text-xl font-black">{item.title}</h3>
                   <p className="mt-3 leading-7 text-gray-600">{item.text}</p>
                 </div>
@@ -741,10 +835,10 @@ export default function HomePage() {
       </section>
 
       {/* SERVICE AREAS */}
-      <section id="service-areas" className="bg-[#05070C] py-24 text-white">
+      <section id="service-areas" className="section-dark bg-[#05070C] py-20 text-white sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2">
           <div>
-            <p className="font-bold uppercase tracking-[3px] text-[#FCAA2B]">
+            <p className="section-kicker font-bold uppercase tracking-[3px] text-[#FCAA2B]">
               Where We Work
             </p>
             <h2 className="mt-4 text-3xl font-black sm:text-4xl">
@@ -760,7 +854,7 @@ export default function HomePage() {
               {areas.map((area) => (
                 <div
                   key={area}
-                  className="flex items-center gap-3 rounded-lg border border-white/15 bg-white/5 p-4"
+                  className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-4 transition hover:border-[#FCAA2B]/50 hover:bg-white/[0.08]"
                 >
                   <CheckCircle2 className="shrink-0 text-[#FCAA2B]" size={19} />
                   <span className="font-semibold">{area}</span>
@@ -769,7 +863,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative h-[430px]">
+          <div className="relative h-[360px] overflow-hidden rounded-3xl border border-white/10 sm:h-[430px]">
             <Image
               src="/images/cta.jpg"
               alt="Sydney city skyline"
@@ -777,7 +871,7 @@ export default function HomePage() {
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="rounded-2xl object-cover"
             />
-            <div className="absolute inset-0 flex items-end rounded-2xl bg-gradient-to-t from-[#05070C]/80 to-transparent p-8">
+            <div className="absolute inset-0 flex items-end rounded-2xl bg-gradient-to-t from-[#05070C]/90 via-[#05070C]/10 to-transparent p-8">
               <div>
                 <p className="text-2xl font-black">Greater Sydney</p>
                 <p className="mt-2 text-gray-200">
@@ -790,10 +884,10 @@ export default function HomePage() {
       </section>
 
       {/* FAQ */}
-      <section id="faqs" className="py-24">
+      <section id="faqs" className="py-20 sm:py-24">
         <div className="mx-auto max-w-4xl px-6">
           <div className="text-center">
-            <p className="font-bold uppercase tracking-[3px] text-[#007DE3]">
+            <p className="section-kicker font-bold uppercase tracking-[3px] text-[#007DE3]">
               Have Questions?
             </p>
             <h2 className="mt-4 text-3xl font-black sm:text-4xl">
@@ -805,7 +899,7 @@ export default function HomePage() {
             {faqs.map((faq) => (
               <details
                 key={faq.question}
-                className="group rounded-xl border border-gray-200 bg-white p-6"
+                className="group rounded-2xl border border-gray-200/80 bg-white p-6 shadow-sm transition hover:border-[#007DE3]/50 hover:shadow-md"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-5 font-bold">
                   {faq.question}
@@ -821,16 +915,16 @@ export default function HomePage() {
       </section>
 
       {/* CONTACT */}
-      <section id="contact" className="bg-[#05070C] py-24 text-white">
+      <section id="contact" className="section-dark bg-[#05070C] py-20 text-white sm:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-2">
           <div>
-            <p className="font-bold uppercase tracking-[3px] text-[#FCAA2B]">
+            <p className="section-kicker font-bold uppercase tracking-[3px] text-[#FCAA2B]">
               Get in Touch
             </p>
 
             <h2 className="mt-4 text-4xl font-black leading-tight sm:text-5xl">
               Need an Electrician?
-              <span className="text-[#007DE3]"> Lets Talk.</span>
+              <span className="text-[#007DE3]"> Let&apos;s Talk.</span>
             </h2>
 
             <p className="mt-6 max-w-lg leading-8 text-gray-300">
@@ -873,21 +967,23 @@ export default function HomePage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-[#030407] py-12 text-white">
+      <footer className="border-t border-white/10 bg-[#030407] py-12 text-white">
         <div className="mx-auto max-w-7xl px-6">
           <div className="grid gap-10 md:grid-cols-3">
             <div>
-              <div className="flex items-center gap-3">
-                <div className="rounded-lg bg-[#007DE3] p-2">
-                  <Zap size={25} />
-                </div>
-                <span className="text-xl font-black">
-                  PRIME SPARK
-                  <span className="block text-xs tracking-[4px] text-[#FCAA2B]">
-                    ELECTRICAL
-                  </span>
-                </span>
-              </div>
+              <a
+                href="#home"
+                aria-label="Prime Spark Electrical home"
+                className="inline-flex items-center"
+              >
+                <Image
+                  src="/images/logo.png"
+                  alt="Prime Spark Electrical"
+                  width={220}
+                  height={75}
+                  className="h-16 w-auto object-contain"
+                />
+              </a>
               <p className="mt-5 max-w-sm text-sm leading-7 text-gray-400">
                 Electrical services and switchboard upgrades for residential
                 and commercial properties across Sydney.
